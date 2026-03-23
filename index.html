@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VERDANT — Eco Marketplace</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --moss: #2d4a2d; --sage: #7a9e7e; --cream: #f5f0e8;
+    --earth: #8b6f4e; --linen: #ede8dc; --bark: #3d2b1f;
+    --mist: #c8d8c0; --gold: #c9a84c; --white: #fdfcf8; --text: #1a2a1a;
+  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--white); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
+
+  .cursor { width: 10px; height: 10px; background: var(--moss); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99999; transform: translate(-50%,-50%); transition: width .3s,height .3s,background .3s; }
+  .cursor-ring { width: 36px; height: 36px; border: 1px solid var(--moss); border-radius: 50%; position: fixed; top: 0; left: 0; pointer-events: none; z-index: 99998; transform: translate(-50%,-50%); transition: border-color .3s; opacity: .6; }
+
+  body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E"); pointer-events:none; z-index:10000; opacity:.4; }
+
+  nav { position:fixed; top:0; left:0; right:0; z-index:500; padding:20px 48px; display:flex; align-items:center; justify-content:space-between; mix-blend-mode:multiply; }
+  nav.scrolled { background:rgba(245,240,232,0.92); backdrop-filter:blur(12px); border-bottom:1px solid rgba(45,74,45,0.1); mix-blend-mode:normal; }
+  .logo { font-family:'Playfair Display',serif; font-size:22px; font-weight:900; letter-spacing:.12em; color:var(--moss); text-decoration:none; text-transform:uppercase; }
+  .logo span { color:var(--gold); }
+  .nav-links { display:flex; gap:40px; list-style:none; }
+  .nav-links a { text-decoration:none; color:var(--moss); font-size:13px; letter-spacing:.1em; text-transform:uppercase; position:relative; cursor:none; }
+  .nav-links a::after { content:''; position:absolute; bottom:-2px; left:0; width:0; height:1px; background:var(--gold); transition:width .3s; }
+  .nav-links a:hover::after { width:100%; }
+  .nav-actions { display:flex; align-items:center; gap:24px; }
+  .nav-icon { width:36px; height:36px; border:1px solid rgba(45,74,45,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:none; transition:all .3s; color:var(--moss); position:relative; }
+  .nav-icon:hover { background:var(--moss); color:var(--cream); border-color:var(--moss); }
+  .cart-count { position:absolute; top:-4px; right:-4px; width:16px; height:16px; background:var(--gold); border-radius:50%; font-size:9px; display:flex; align-items:center; justify-content:center; color:var(--bark); font-weight:500; }
+
+  .hero { min-height:100vh; background:var(--cream); display:grid; grid-template-columns:1fr 1fr; position:relative; overflow:hidden; }
+  .hero-left { display:flex; flex-direction:column; justify-content:center; padding:120px 48px 80px 80px; position:relative; z-index:2; }
+  .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(45,74,45,0.08); border:1px solid rgba(45,74,45,0.2); border-radius:100px; padding:6px 16px; font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--moss); margin-bottom:40px; width:fit-content; animation:fadeUp .8s ease both; }
+  .hero-badge::before { content:''; width:6px; height:6px; background:var(--sage); border-radius:50%; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+  .hero-title { font-family:'Playfair Display',serif; font-size:clamp(52px,6vw,88px); line-height:1.0; font-weight:900; color:var(--moss); margin-bottom:16px; animation:fadeUp .8s .1s ease both; }
+  .hero-title em { font-style:italic; color:var(--earth); }
+  .hero-subtitle { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:300; font-style:italic; color:var(--earth); margin-bottom:32px; animation:fadeUp .8s .2s ease both; }
+  .hero-desc { font-size:15px; line-height:1.8; color:rgba(26,42,26,0.65); max-width:380px; margin-bottom:48px; animation:fadeUp .8s .3s ease both; }
+  .hero-cta { display:flex; gap:16px; align-items:center; animation:fadeUp .8s .4s ease both; }
+  .btn-primary { background:var(--moss); color:var(--cream); border:none; padding:16px 36px; font-family:'DM Sans',sans-serif; font-size:13px; letter-spacing:.12em; text-transform:uppercase; cursor:none; transition:all .3s; position:relative; overflow:hidden; }
+  .btn-primary::before { content:''; position:absolute; inset:0; background:var(--gold); transform:translateX(-100%); transition:transform .4s; }
+  .btn-primary:hover::before { transform:translateX(0); }
+  .btn-primary span { position:relative; z-index:1; }
+  .btn-primary:hover { color:var(--bark); }
+  .btn-ghost { background:transparent; color:var(--moss); border:1px solid rgba(45,74,45,0.3); padding:16px 36px; font-family:'DM Sans',sans-serif; font-size:13px; letter-spacing:.12em; text-transform:uppercase; cursor:none; transition:all .3s; }
+  .btn-ghost:hover { border-color:var(--moss); background:rgba(45,74,45,0.05); }
+  .hero-stats { display:flex; gap:40px; margin-top:64px; padding-top:40px; border-top:1px solid rgba(45,74,45,0.15); animation:fadeUp .8s .5s ease both; }
+  .stat-num { font-family:'Playfair Display',serif; font-size:32px; font-weight:700; color:var(--moss); }
+  .stat-label { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:rgba(26,42,26,0.5); margin-top:4px; }
+  .hero-right { position:relative; overflow:hidden; }
+  .hero-image-wrap { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; }
+  .hero-big-circle { width:520px; height:520px; background:linear-gradient(135deg,var(--mist) 0%,var(--sage) 60%,var(--moss) 100%); border-radius:50%; position:absolute; right:-80px; animation:float 6s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+  .hero-product-card { position:absolute; background:var(--white); border-radius:2px; padding:20px; box-shadow:0 20px 60px rgba(45,74,45,0.15); animation:fadeUp 1s .6s ease both; width:180px; right:60px; bottom:160px; cursor:none; transition:transform .3s; }
+  .hero-product-card:hover { transform:translateY(-4px) scale(1.02); }
+  .hero-product-img { width:100%; height:100px; background:linear-gradient(135deg,var(--mist),var(--sage)); border-radius:1px; margin-bottom:12px; display:flex; align-items:center; justify-content:center; font-size:32px; }
+  .hero-product-name { font-size:12px; font-weight:500; color:var(--bark); }
+  .hero-product-price { font-family:'Playfair Display',serif; font-size:16px; color:var(--moss); margin-top:4px; }
+  .hero-leaf-1,.hero-leaf-2,.hero-leaf-3 { position:absolute; opacity:.15; font-size:80px; pointer-events:none; }
+  .hero-leaf-1 { top:15%; left:5%; animation:drift 8s ease-in-out infinite; }
+  .hero-leaf-2 { bottom:20%; left:45%; animation:drift 10s 2s ease-in-out infinite; }
+  .hero-leaf-3 { top:60%; right:5%; animation:drift 7s 1s ease-in-out infinite; }
+  @keyframes drift { 0%,100%{transform:rotate(-20deg) translateY(0)} 50%{transform:rotate(-15deg) translateY(-15px)} }
+
+  .marquee-section { background:var(--moss); padding:18px 0; overflow:hidden; }
+  .marquee-track { display:flex; animation:marquee 20s linear infinite; white-space:nowrap; }
+  .marquee-item { display:inline-flex; align-items:center; gap:16px; padding:0 32px; font-size:12px; letter-spacing:.15em; text-transform:uppercase; color:var(--mist); }
+  .marquee-dot { width:4px; height:4px; background:var(--gold); border-radius:50%; flex-shrink:0; }
+  @keyframes marquee { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  .section { padding:100px 80px; }
+  .section-header { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:60px; }
+  .section-label { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--sage); margin-bottom:12px; }
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(32px,3.5vw,52px); font-weight:700; color:var(--moss); line-height:1.1; }
+  .section-title em { font-style:italic; color:var(--earth); }
+  .view-all { color:var(--moss); text-decoration:none; font-size:12px; letter-spacing:.1em; text-transform:uppercase; border-bottom:1px solid var(--gold); padding-bottom:2px; transition:opacity .3s; cursor:none; background:none; border-left:none; border-right:none; border-top:none; font-family:'DM Sans',sans-serif; }
+  .view-all:hover { opacity:.6; }
+
+  .categories-grid { display:grid; grid-template-columns:2fr 1fr 1fr; grid-template-rows:280px 280px; gap:16px; }
+  .cat-card { position:relative; overflow:hidden; cursor:none; }
+  .cat-card:first-child { grid-row:span 2; }
+  .cat-bg { position:absolute; inset:0; transition:transform .6s; display:flex; align-items:center; justify-content:center; font-size:80px; }
+  .cat-card:hover .cat-bg { transform:scale(1.05); }
+  .cat-bg-1{background:linear-gradient(135deg,#e8f5e9,#a5d6a7)}
+  .cat-bg-2{background:linear-gradient(135deg,#f3e5d0,#d4a574)}
+  .cat-bg-3{background:linear-gradient(135deg,#e0ece4,#81c784)}
+  .cat-bg-4{background:linear-gradient(135deg,#fef3e2,#f0c060)}
+  .cat-bg-5{background:linear-gradient(135deg,#e8edf5,#90a4c8)}
+  .cat-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(26,42,26,0.8) 0%,transparent 50%); }
+  .cat-content { position:absolute; bottom:0; left:0; right:0; padding:28px; }
+  .cat-name { font-family:'Playfair Display',serif; font-size:22px; font-weight:700; color:var(--white); margin-bottom:6px; }
+  .cat-count { font-size:12px; color:rgba(253,252,248,0.6); letter-spacing:.08em; }
+  .cat-arrow { position:absolute; top:24px; right:24px; width:36px; height:36px; background:rgba(253,252,248,0.1); border:1px solid rgba(253,252,248,0.3); border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--white); opacity:0; transform:translateY(8px); transition:all .3s; }
+  .cat-card:hover .cat-arrow { opacity:1; transform:translateY(0); }
+
+  .products-section { background:var(--linen); padding:100px 80px; }
+  .products-filter { display:flex; gap:8px; margin-bottom:48px; flex-wrap:wrap; }
+  .filter-btn { padding:8px 20px; background:transparent; border:1px solid rgba(45,74,45,0.2); color:var(--moss); font-family:'DM Sans',sans-serif; font-size:12px; letter-spacing:.08em; text-transform:uppercase; cursor:none; transition:all .3s; }
+  .filter-btn:hover,.filter-btn.active { background:var(--moss); color:var(--cream); border-color:var(--moss); }
+  .products-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:24px; }
+  .product-card { background:var(--white); position:relative; cursor:none; transition:transform .4s; }
+  .product-card:hover { transform:translateY(-6px); }
+  .product-image { position:relative; overflow:hidden; aspect-ratio:3/4; background:var(--linen); display:flex; align-items:center; justify-content:center; font-size:60px; }
+  .product-badge { position:absolute; top:12px; left:12px; padding:4px 10px; font-size:10px; letter-spacing:.1em; text-transform:uppercase; font-weight:500; }
+  .badge-new{background:var(--moss);color:var(--cream)}
+  .badge-sale{background:var(--gold);color:var(--bark)}
+  .badge-organic{background:var(--sage);color:var(--white)}
+  .product-wishlist { position:absolute; top:12px; right:12px; width:32px; height:32px; background:var(--white); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; opacity:0; transform:scale(.8); transition:all .3s; box-shadow:0 4px 12px rgba(0,0,0,0.1); cursor:none; }
+  .product-card:hover .product-wishlist { opacity:1; transform:scale(1); }
+  .product-quick-add { position:absolute; bottom:0; left:0; right:0; background:var(--moss); color:var(--cream); text-align:center; padding:12px; font-size:11px; letter-spacing:.12em; text-transform:uppercase; transform:translateY(100%); transition:transform .3s; cursor:none; }
+  .product-card:hover .product-quick-add { transform:translateY(0); }
+  .product-info { padding:16px; }
+  .product-brand { font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:var(--sage); margin-bottom:6px; }
+  .product-name { font-family:'Playfair Display',serif; font-size:16px; font-weight:400; color:var(--bark); margin-bottom:8px; line-height:1.3; }
+  .product-footer { display:flex; align-items:center; justify-content:space-between; }
+  .product-price { font-family:'Playfair Display',serif; font-size:18px; color:var(--moss); }
+  .product-rating { display:flex; gap:2px; align-items:center; }
+  .star{color:var(--gold);font-size:11px}
+  .rating-num{font-size:11px;color:rgba(26,42,26,0.5);margin-left:4px}
+
+  .impact-section { padding:100px 80px; background:var(--moss); position:relative; overflow:hidden; }
+  .impact-section::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 80% 50%,rgba(201,168,76,0.1) 0%,transparent 60%); }
+  .impact-section .section-label{color:var(--mist);opacity:.6}
+  .impact-section .section-title{color:var(--cream)}
+  .impact-section .section-title em{color:var(--gold)}
+  .impact-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:rgba(255,255,255,0.1); margin-top:60px; }
+  .impact-item { background:var(--moss); padding:48px 36px; text-align:center; transition:background .3s; }
+  .impact-item:hover{background:rgba(255,255,255,0.05)}
+  .impact-icon{font-size:40px;margin-bottom:20px}
+  .impact-number{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--gold);line-height:1;margin-bottom:8px}
+  .impact-label{font-size:13px;color:var(--mist);opacity:.7;letter-spacing:.06em;line-height:1.5}
+
+  .featured-banner { margin:0 80px; background:linear-gradient(135deg,var(--earth) 0%,var(--bark) 100%); padding:80px; display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; position:relative; overflow:hidden; cursor:none; }
+  .featured-banner::before { content:'✦'; position:absolute; font-size:300px; color:rgba(255,255,255,0.03); right:-80px; top:-60px; line-height:1; }
+  .featured-label{color:var(--gold);opacity:.8;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px}
+  .featured-title{font-family:'Playfair Display',serif;font-size:42px;color:var(--cream);font-weight:700;line-height:1.15;margin-bottom:20px}
+  .featured-title em{font-style:italic;color:var(--gold)}
+  .featured-desc{color:rgba(245,240,232,0.65);font-size:15px;line-height:1.8;margin-bottom:32px}
+  .featured-visual{display:flex;align-items:center;justify-content:center}
+  .featured-circle{width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:100px}
+
+  .testimonials-section{padding:100px 80px;background:var(--cream)}
+  .testimonials-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:60px}
+  .testimonial-card{background:var(--white);padding:36px;border-left:3px solid var(--sage);transition:border-color .3s}
+  .testimonial-card:hover{border-color:var(--gold)}
+  .testimonial-quote{font-family:'Playfair Display',serif;font-size:48px;color:var(--mist);line-height:1;margin-bottom:16px}
+  .testimonial-text{font-size:15px;line-height:1.8;color:rgba(26,42,26,0.7);margin-bottom:24px;font-style:italic}
+  .testimonial-author{display:flex;align-items:center;gap:12px}
+  .author-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--mist),var(--sage));display:flex;align-items:center;justify-content:center;font-size:16px}
+  .author-name{font-weight:500;font-size:14px;color:var(--bark)}
+  .author-tag{font-size:11px;color:var(--sage);letter-spacing:.06em}
+
+  .newsletter-section{padding:80px;background:var(--bark);display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+  .newsletter-title{font-family:'Playfair Display',serif;font-size:36px;color:var(--cream);font-weight:700;line-height:1.2;margin-bottom:12px}
+  .newsletter-title em{font-style:italic;color:var(--gold)}
+  .newsletter-desc{font-size:14px;color:rgba(245,240,232,0.55);line-height:1.7}
+  .newsletter-form{display:flex}
+  .newsletter-input{flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-right:none;padding:16px 20px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color .3s;cursor:text}
+  .newsletter-input::placeholder{color:rgba(245,240,232,0.3)}
+  .newsletter-input:focus{border-color:var(--gold)}
+  .newsletter-btn{background:var(--gold);border:1px solid var(--gold);color:var(--bark);padding:16px 28px;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:none;font-weight:500;transition:all .3s;white-space:nowrap}
+  .newsletter-btn:hover{background:transparent;color:var(--gold)}
+
+  footer{background:#0f1a0f;padding:80px;color:rgba(245,240,232,0.5)}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px}
+  .footer-brand .logo{color:var(--sage);margin-bottom:16px;display:block}
+  .footer-brand p{font-size:14px;line-height:1.8;max-width:260px;margin-bottom:24px}
+  .footer-socials{display:flex;gap:12px}
+  .social-btn{width:36px;height:36px;border:1px solid rgba(245,240,232,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:none;transition:all .3s;text-decoration:none;color:inherit}
+  .social-btn:hover{border-color:var(--sage);color:var(--sage)}
+  .footer-col h4{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--mist);margin-bottom:20px}
+  .footer-links{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .footer-links a{text-decoration:none;color:rgba(245,240,232,0.45);font-size:14px;transition:color .3s;cursor:none}
+  .footer-links a:hover{color:var(--sage)}
+  .footer-bottom{padding-top:32px;border-top:1px solid rgba(245,240,232,0.08);display:flex;justify-content:space-between;align-items:center;font-size:12px}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .reveal{opacity:0;transform:translateY(32px);transition:opacity .7s,transform .7s}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  ::-webkit-scrollbar{width:4px}
+  ::-webkit-scrollbar-track{background:var(--cream)}
+  ::-webkit-scrollbar-thumb{background:var(--sage);border-radius:2px}
+
+  /* ══════════════════ MODAL ══════════════════ */
+  .modal-overlay {
+    position:fixed; inset:0;
+    background:rgba(15,26,15,0.78);
+    backdrop-filter:blur(10px);
+    z-index:2000;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none;
+    transition:opacity .35s;
+    padding:24px;
+  }
+  .modal-overlay.open{opacity:1;pointer-events:all}
+
+  .modal {
+    background:var(--white); max-width:900px; width:100%;
+    max-height:90vh; overflow-y:auto;
+    position:relative;
+    transform:translateY(32px) scale(.97);
+    transition:transform .35s;
+    border-radius:2px;
+  }
+  .modal-overlay.open .modal{transform:translateY(0) scale(1)}
+  .modal::-webkit-scrollbar{width:3px}
+  .modal::-webkit-scrollbar-thumb{background:var(--mist)}
+
+  .modal-close {
+    position:absolute; top:18px; right:18px;
+    width:38px; height:38px;
+    background:var(--linen); border:none; border-radius:50%;
+    font-size:16px; cursor:none; z-index:10;
+    display:flex; align-items:center; justify-content:center;
+    transition:background .3s,transform .3s; color:var(--bark);
+  }
+  .modal-close:hover{background:var(--moss);color:var(--cream);transform:rotate(90deg)}
+
+  .modal-body{display:grid;grid-template-columns:1fr 1fr}
+  .modal-gallery{min-height:440px;display:flex;align-items:center;justify-content:center;font-size:100px;position:relative;overflow:hidden}
+  .modal-gallery-bg{position:absolute;inset:0;opacity:.3}
+  .modal-gallery-emoji{position:relative;z-index:1;animation:float 4s ease-in-out infinite}
+
+  .modal-info{padding:44px 40px}
+  .modal-badge-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .modal-tag{padding:3px 10px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(45,74,45,0.25);color:var(--moss);border-radius:100px}
+  .modal-tag.filled{background:var(--moss);color:var(--cream);border-color:var(--moss)}
+  .modal-brand{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--sage);margin-bottom:8px}
+  .modal-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--bark);line-height:1.2;margin-bottom:12px}
+  .modal-rating{display:flex;align-items:center;gap:8px;margin-bottom:20px}
+  .modal-stars{color:var(--gold);font-size:14px}
+  .modal-reviews{font-size:13px;color:rgba(26,42,26,0.5)}
+  .modal-price-row{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+  .modal-price{font-family:'Playfair Display',serif;font-size:32px;color:var(--moss)}
+  .modal-old-price{font-size:17px;color:rgba(26,42,26,0.35);text-decoration:line-through}
+  .modal-desc{font-size:14px;line-height:1.85;color:rgba(26,42,26,0.65);margin-bottom:20px}
+  .modal-section-title{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--moss);margin-bottom:10px;font-weight:500}
+  .modal-features{list-style:none;margin-bottom:24px;display:flex;flex-direction:column;gap:7px}
+  .modal-features li{font-size:13px;color:rgba(26,42,26,0.7);display:flex;align-items:flex-start;gap:10px}
+  .modal-features li::before{content:'✓';color:var(--sage);font-weight:700;flex-shrink:0;margin-top:1px}
+
+  .modal-qty-row{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+  .qty-control{display:flex;align-items:center;border:1px solid rgba(45,74,45,0.2)}
+  .qty-btn{width:36px;height:36px;background:none;border:none;font-size:18px;cursor:none;color:var(--moss);transition:background .2s;display:flex;align-items:center;justify-content:center}
+  .qty-btn:hover{background:var(--linen)}
+  .qty-num{width:40px;text-align:center;font-size:15px;color:var(--bark);font-weight:500}
+
+  .modal-cta-row{display:flex;gap:10px}
+  .modal-add-btn{flex:1;background:var(--moss);color:var(--cream);border:none;padding:14px 24px;font-family:'DM Sans',sans-serif;font-size:13px;letter-spacing:.1em;text-transform:uppercase;cursor:none;transition:all .3s;position:relative;overflow:hidden}
+  .modal-add-btn::before{content:'';position:absolute;inset:0;background:var(--gold);transform:translateX(-100%);transition:transform .4s}
+  .modal-add-btn:hover::before{transform:translateX(0)}
+  .modal-add-btn span{position:relative;z-index:1}
+  .modal-add-btn:hover{color:var(--bark)}
+  .modal-wish-btn{width:48px;height:48px;background:none;border:1px solid rgba(45,74,45,0.25);cursor:none;font-size:18px;transition:all .3s;display:flex;align-items:center;justify-content:center}
+  .modal-wish-btn:hover{background:#ffe4e4;border-color:#e88}
+
+  .modal-eco-bar{background:rgba(45,74,45,0.06);border-top:1px solid rgba(45,74,45,0.1);padding:16px 40px;display:flex;gap:24px;flex-wrap:wrap}
+  .eco-pill{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--moss);letter-spacing:.06em}
+
+  /* category modal */
+  .cat-modal-header{padding:48px;position:relative;overflow:hidden}
+  .cat-modal-emoji{font-size:56px;margin-bottom:14px;display:block}
+  .cat-modal-name{font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:var(--moss);margin-bottom:8px}
+  .cat-modal-sub{font-size:12px;color:rgba(45,74,45,0.6);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px}
+  .cat-modal-desc{font-size:15px;color:rgba(26,42,26,0.65);line-height:1.7;max-width:540px}
+  .cat-modal-products{padding:32px 48px 48px}
+  .cat-product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}
+  .cat-product-item{background:var(--linen);padding:20px;cursor:none;transition:transform .3s,box-shadow .3s;text-align:center;border-radius:1px}
+  .cat-product-item:hover{transform:translateY(-4px);box-shadow:0 8px 24px rgba(45,74,45,0.12)}
+  .cat-product-icon{font-size:36px;margin-bottom:10px}
+  .cat-product-title{font-family:'Playfair Display',serif;font-size:14px;color:var(--bark);margin-bottom:4px}
+  .cat-product-price{font-size:13px;color:var(--moss);font-weight:500}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="logo" onclick="return false">VERD<span>A</span>NT</a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="openCatModal('all');return false">Shop</a></li>
+    <li><a href="#" onclick="openCatModal('all');return false">Collections</a></li>
+    <li><a href="#" onclick="openProductModal('promise');return false">Our Story</a></li>
+    <li><a href="#" onclick="openProductModal('promise');return false">Impact</a></li>
+    <li><a href="#" onclick="return false">Journal</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div class="nav-icon">🔍</div>
+    <div class="nav-icon">♡</div>
+    <div class="nav-icon" style="position:relative">🛍<span class="cart-count">3</span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-badge">🌱 Planet-First Marketplace</div>
+    <h1 class="hero-title">Live <em>Green,</em><br>Live Well.</h1>
+    <p class="hero-subtitle">Where sustainability meets elegance</p>
+    <p class="hero-desc">Discover thousands of thoughtfully crafted eco-friendly products — from zero-waste essentials to organic luxuries. Every purchase plants a tree.</p>
+    <div class="hero-cta">
+      <button class="btn-primary" onclick="openCatModal('all')"><span>Explore Collection</span></button>
+      <button class="btn-ghost" onclick="openProductModal('promise')">Our Promise</button>
+    </div>
+    <div class="hero-stats">
+      <div><div class="stat-num">12K+</div><div class="stat-label">Eco Products</div></div>
+      <div><div class="stat-num">98K</div><div class="stat-label">Trees Planted</div></div>
+      <div><div class="stat-num">4.9★</div><div class="stat-label">Avg Rating</div></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-image-wrap">
+      <div class="hero-big-circle"></div>
+      <div class="hero-product-card" onclick="openProductModal('serum')">
+        <div class="hero-product-img">🧴</div>
+        <div class="hero-product-name">Bamboo Serum</div>
+        <div class="hero-product-price">₹1,299</div>
+      </div>
+      <div class="hero-leaf-1">🍃</div>
+      <div class="hero-leaf-2">🌿</div>
+      <div class="hero-leaf-3">🍀</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <span class="marquee-item"><span class="marquee-dot"></span>100% Certified Organic</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Zero Plastic Packaging</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Carbon Neutral Shipping</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>1% for the Planet</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Fair Trade Certified</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>B Corp Partners</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Cruelty Free</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Compostable Materials</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>100% Certified Organic</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Zero Plastic Packaging</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Carbon Neutral Shipping</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>1% for the Planet</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Fair Trade Certified</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>B Corp Partners</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Cruelty Free</span>
+    <span class="marquee-item"><span class="marquee-dot"></span>Compostable Materials</span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-label">✦ Browse by Category</div>
+      <h2 class="section-title">Shop <em>Consciously</em></h2>
+    </div>
+    <button class="view-all" onclick="openCatModal('all')">All Categories →</button>
+  </div>
+  <div class="categories-grid">
+    <div class="cat-card" onclick="openCatModal('beauty')">
+      <div class="cat-bg cat-bg-1">🌿</div><div class="cat-overlay"></div>
+      <div class="cat-content"><div class="cat-name">Natural Beauty</div><div class="cat-count">840+ Products</div></div>
+      <div class="cat-arrow">↗</div>
+    </div>
+    <div class="cat-card" onclick="openCatModal('home')">
+      <div class="cat-bg cat-bg-2">🏠</div><div class="cat-overlay"></div>
+      <div class="cat-content"><div class="cat-name">Home & Living</div><div class="cat-count">620+ Products</div></div>
+      <div class="cat-arrow">↗</div>
+    </div>
+    <div class="cat-card" onclick="openCatModal('fashion')">
+      <div class="cat-bg cat-bg-3">👗</div><div class="cat-overlay"></div>
+      <div class="cat-content"><div class="cat-name">Slow Fashion</div><div class="cat-count">390+ Products</div></div>
+      <div class="cat-arrow">↗</div>
+    </div>
+    <div class="cat-card" onclick="openCatModal('food')">
+      <div class="cat-bg cat-bg-4">🍎</div><div class="cat-overlay"></div>
+      <div class="cat-content"><div class="cat-name">Organic Food</div><div class="cat-count">1.2K+ Products</div></div>
+      <div class="cat-arrow">↗</div>
+    </div>
+    <div class="cat-card" onclick="openCatModal('garden')">
+      <div class="cat-bg cat-bg-5">🌱</div><div class="cat-overlay"></div>
+      <div class="cat-content"><div class="cat-name">Garden & Plants</div><div class="cat-count">280+ Products</div></div>
+      <div class="cat-arrow">↗</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-label">✦ Handpicked for You</div>
+      <h2 class="section-title">Bestselling <em>Essentials</em></h2>
+    </div>
+    <button class="view-all" onclick="openCatModal('all')">View All Products →</button>
+  </div>
+  <div class="products-filter">
+    <button class="filter-btn active">All</button>
+    <button class="filter-btn">New Arrivals</button>
+    <button class="filter-btn">Best Sellers</button>
+    <button class="filter-btn">On Sale</button>
+    <button class="filter-btn">Organic</button>
+    <button class="filter-btn">Vegan</button>
+    <button class="filter-btn">Zero Waste</button>
+  </div>
+  <div class="products-grid">
+    <div class="product-card" onclick="openProductModal('serum')">
+      <div class="product-image">🧴<span class="product-badge badge-new">New</span><span class="product-wishlist">♡</span><div class="product-quick-add">View Details →</div></div>
+      <div class="product-info"><div class="product-brand">Verdure Labs</div><div class="product-name">Aloe & Bamboo Face Serum</div><div class="product-footer"><span class="product-price">₹1,299</span><div class="product-rating"><span class="star">★★★★★</span><span class="rating-num">(142)</span></div></div></div>
+    </div>
+    <div class="product-card" onclick="openProductModal('candle')">
+      <div class="product-image" style="background:#f5ede2">🕯️<span class="product-badge badge-organic">Organic</span><span class="product-wishlist">♡</span><div class="product-quick-add">View Details →</div></div>
+      <div class="product-info"><div class="product-brand">Earthen Wick</div><div class="product-name">Sandalwood Soy Candle Set</div><div class="product-footer"><span class="product-price">₹849</span><div class="product-rating"><span class="star">★★★★★</span><span class="rating-num">(89)</span></div></div></div>
+    </div>
+    <div class="product-card" onclick="openProductModal('bamboo')">
+      <div class="product-image" style="background:#e8f0e8">🎋<span class="product-badge badge-sale">−30%</span><span class="product-wishlist">♡</span><div class="product-quick-add">View Details →</div></div>
+      <div class="product-info"><div class="product-brand">Bamboo Earth</div><div class="product-name">Bamboo Kitchen Essentials Kit</div><div class="product-footer"><span class="product-price">₹1,799</span><div class="product-rating"><span class="star">★★★★☆</span><span class="rating-num">(203)</span></div></div></div>
+    </div>
+    <div class="product-card" onclick="openProductModal('mask')">
+      <div class="product-image" style="background:#fef8ec">🌻<span class="product-badge badge-new">New</span><span class="product-wishlist">♡</span><div class="product-quick-add">View Details →</div></div>
+      <div class="product-info"><div class="product-brand">Solar Harvest</div><div class="product-name">Sunflower Seed Face Mask</div><div class="product-footer"><span class="product-price">₹649</span><div class="product-rating"><span class="star">★★★★★</span><span class="rating-num">(67)</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT -->
+<section class="impact-section reveal">
+  <div>
+    <div class="section-label">✦ Our Collective Impact</div>
+    <h2 class="section-title">Every Purchase <em>Matters</em></h2>
+  </div>
+  <div class="impact-grid">
+    <div class="impact-item"><div class="impact-icon">🌳</div><div class="impact-number">98,412</div><div class="impact-label">Trees Planted<br>& Growing</div></div>
+    <div class="impact-item"><div class="impact-icon">♻️</div><div class="impact-number">42T</div><div class="impact-label">Plastic Waste<br>Prevented</div></div>
+    <div class="impact-item"><div class="impact-icon">💧</div><div class="impact-number">18M</div><div class="impact-label">Litres of Water<br>Conserved</div></div>
+    <div class="impact-item"><div class="impact-icon">🌍</div><div class="impact-number">6.8K</div><div class="impact-label">Tonnes CO₂<br>Offset</div></div>
+  </div>
+</section>
+
+<!-- FEATURED -->
+<div class="featured-banner reveal" onclick="openProductModal('kit')">
+  <div>
+    <div class="featured-label">✦ Staff Favourite — This Month</div>
+    <h2 class="featured-title">The Ultimate <em>Zero-Waste</em> Starter Kit</h2>
+    <p class="featured-desc">Transition to a waste-free life effortlessly. Our curated starter kit includes everything you need — reusable, compostable, and beautiful.</p>
+    <button class="btn-primary" onclick="event.stopPropagation();openProductModal('kit')"><span>Shop the Kit — ₹3,499</span></button>
+  </div>
+  <div class="featured-visual"><div class="featured-circle">🌱</div></div>
+</div>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section reveal">
+  <div class="section-header">
+    <div>
+      <div class="section-label">✦ Community Love</div>
+      <h2 class="section-title">What Our <em>Earth Warriors</em> Say</h2>
+    </div>
+  </div>
+  <div class="testimonials-grid">
+    <div class="testimonial-card"><div class="testimonial-quote">"</div><p class="testimonial-text">Switching to Verdant changed my whole routine. Every product is beautifully packaged, guilt-free, and genuinely works better than what I used before.</p><div class="testimonial-author"><div class="author-avatar">🌸</div><div><div class="author-name">Priya Mehta</div><div class="author-tag">Verified Buyer · Mumbai</div></div></div></div>
+    <div class="testimonial-card"><div class="testimonial-quote">"</div><p class="testimonial-text">I love that I can track the impact of my purchases. Knowing I've helped plant 12 trees just by buying skincare is incredibly motivating.</p><div class="testimonial-author"><div class="author-avatar">🌿</div><div><div class="author-name">Arjun Sharma</div><div class="author-tag">Verified Buyer · Delhi</div></div></div></div>
+    <div class="testimonial-card"><div class="testimonial-quote">"</div><p class="testimonial-text">The bamboo kitchen kit is a masterpiece. Sturdy, stunning on my counter, and I haven't touched single-use plastic in 4 months. Worth every rupee.</p><div class="testimonial-author"><div class="author-avatar">☘️</div><div><div class="author-name">Kavya Nair</div><div class="author-tag">Verified Buyer · Bangalore</div></div></div></div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter-section reveal">
+  <div>
+    <h2 class="newsletter-title">Join the <em>Green</em> Revolution</h2>
+    <p class="newsletter-desc">Get weekly eco-tips, exclusive discounts, and early access to new arrivals. No spam — just good vibes and green wisdom.</p>
+  </div>
+  <div>
+    <div class="newsletter-form">
+      <input type="email" class="newsletter-input" placeholder="your@email.com">
+      <button class="newsletter-btn">Subscribe →</button>
+    </div>
+    <p style="font-size:11px;color:rgba(245,240,232,0.3);margin-top:12px;letter-spacing:.06em">🔒 We respect your privacy. Unsubscribe anytime.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo" onclick="return false">VERD<span style="color:var(--gold)">A</span>NT</a>
+      <p>A marketplace for conscious consumers. Every product is vetted for sustainability, every purchase creates impact.</p>
+      <div class="footer-socials">
+        <a href="#" class="social-btn" onclick="return false">𝕏</a>
+        <a href="#" class="social-btn" onclick="return false">in</a>
+        <a href="#" class="social-btn" onclick="return false">▶</a>
+        <a href="#" class="social-btn" onclick="return false">◎</a>
+      </div>
+    </div>
+    <div class="footer-col"><h4>Shop</h4><ul class="footer-links"><li><a href="#" onclick="openCatModal('all');return false">All Products</a></li><li><a href="#" onclick="openCatModal('beauty');return false">New Arrivals</a></li><li><a href="#" onclick="openProductModal('kit');return false">Best Sellers</a></li><li><a href="#" onclick="openCatModal('all');return false">Sale</a></li><li><a href="#" onclick="openProductModal('kit');return false">Bundles</a></li></ul></div>
+    <div class="footer-col"><h4>Company</h4><ul class="footer-links"><li><a href="#" onclick="openProductModal('promise');return false">Our Story</a></li><li><a href="#" onclick="openProductModal('promise');return false">Impact Report</a></li><li><a href="#" onclick="openProductModal('promise');return false">Certifications</a></li><li><a href="#" onclick="return false">Sell With Us</a></li><li><a href="#" onclick="return false">Press</a></li></ul></div>
+    <div class="footer-col"><h4>Help</h4><ul class="footer-links"><li><a href="#" onclick="return false">Shipping</a></li><li><a href="#" onclick="return false">Returns</a></li><li><a href="#" onclick="return false">FAQ</a></li><li><a href="#" onclick="return false">Contact</a></li><li><a href="#" onclick="return false">Track Order</a></li></ul></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Verdant. All rights reserved. Rooted in purpose.</span>
+    <span>🌱 Carbon Neutral Certified · B Corp Pending</span>
+  </div>
+</footer>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; cursor.style.left=mx+'px'; cursor.style.top=my+'px'; });
+(function loop(){ rx+=(mx-rx)*.12; ry+=(my-ry)*.12; ring.style.left=rx+'px'; ring.style.top=ry+'px'; requestAnimationFrame(loop); })();
+function addCursorHover(el) {
+  el.addEventListener('mouseenter',()=>{ cursor.style.width='18px'; cursor.style.height='18px'; cursor.style.background='var(--gold)'; ring.style.borderColor='var(--gold)'; });
+  el.addEventListener('mouseleave',()=>{ cursor.style.width='10px'; cursor.style.height='10px'; cursor.style.background='var(--moss)'; ring.style.borderColor='var(--moss)'; });
+}
+document.querySelectorAll('button,a,.cat-card,.product-card,.featured-banner,.hero-product-card,.nav-icon').forEach(addCursorHover);
+
+// ── NAV SCROLL ───────────────────────────────────────────────
+window.addEventListener('scroll',()=>{ document.getElementById('navbar').classList.toggle('scrolled',scrollY>40); });
+
+// ── FILTER BUTTONS ───────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn=>{ btn.addEventListener('click',()=>{ document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }); });
+
+// ── SCROLL REVEAL ────────────────────────────────────────────
+document.querySelectorAll('.reveal').forEach(el=> new IntersectionObserver(([e])=>{ if(e.isIntersecting) el.classList.add('visible'); },{threshold:.1}).observe(el));
+
+// ── PRODUCT DATA ─────────────────────────────────────────────
+const PRODUCTS = {
+  serum:{
+    emoji:'🧴', bg:'linear-gradient(135deg,#c8d8c0,#7a9e7e)',
+    brand:'Verdure Labs', name:'Aloe & Bamboo Face Serum',
+    price:'₹1,299', oldPrice:null,
+    stars:'★★★★★', reviews:'142 verified reviews',
+    tags:['Vegan','Cruelty Free','Organic','Zero Waste'],
+    desc:'A lightweight, deeply hydrating serum powered by wild-harvested aloe vera and sustainably grown bamboo extract. Formulated without parabens, sulfates, or synthetic fragrances. Absorbed in seconds, leaving skin dewy and calm all day.',
+    features:['Certified organic aloe vera from Rajasthan farms','Bamboo extract rich in silica for natural skin firmness','Packaged in 100% recycled glass with a bamboo dropper cap','pH-balanced formula suitable for all skin types including sensitive','Dermatologist tested — zero irritants or harsh chemicals'],
+    eco:['🌱 Plants 1 tree per order','♻️ Recycled glass bottle','🐰 100% Cruelty Free','💧 Water-saving cold-process formula'],
+  },
+  candle:{
+    emoji:'🕯️', bg:'linear-gradient(135deg,#f5ede2,#d4a574)',
+    brand:'Earthen Wick', name:'Sandalwood Soy Candle Set (Set of 3)',
+    price:'₹849', oldPrice:null,
+    stars:'★★★★★', reviews:'89 verified reviews',
+    tags:['Organic','Vegan','Handcrafted','Non-toxic'],
+    desc:'Three hand-poured soy wax candles infused with pure sandalwood essential oil. Burns 40% longer than paraffin with zero soot. Each candle vessel is a reusable hand-thrown terracotta pot made by artisans in Khurja, UP.',
+    features:['100% natural soy wax — no paraffin, no petroleum derivatives','Pure sandalwood essential oil — not synthetic fragrance oil','Lead-free cotton wick for a clean, even, soot-free burn','Reusable terracotta vessel — repot a plant when the candle is done','Burn time: ~35 hours per candle'],
+    eco:['🌱 Plants 1 tree per order','🏺 Supports Khurja artisans','♻️ Fully reusable terracotta vessel','🌿 100% natural soy wax'],
+  },
+  bamboo:{
+    emoji:'🎋', bg:'linear-gradient(135deg,#e0ece4,#81c784)',
+    brand:'Bamboo Earth', name:'Bamboo Kitchen Essentials Kit',
+    price:'₹1,799', oldPrice:'₹2,570',
+    stars:'★★★★☆', reviews:'203 verified reviews',
+    tags:['Zero Waste','Plastic-Free','Compostable','FSC Certified'],
+    desc:'A complete kitchen starter kit crafted from organically grown Moso bamboo. Replaces 11 single-use plastic items in one purchase. Includes cutting board, 3 spatulas, a ladle, serving spoons, dish brush, and a storage stand.',
+    features:['Moso bamboo — fastest renewing plant on Earth (grows ~1m/day)','Replaces 11 plastic kitchen items with a single eco purchase','Finished with food-safe organic linseed oil — no varnish or lacquer','Fully compostable at end of life — returns to the earth cleanly','Saves approx. 450g of single-use plastic per household per year'],
+    eco:['🌱 Plants 2 trees per order','🎋 FSC Certified bamboo','♻️ 100% compostable at end of life','🚫 Replaces 11 plastic items'],
+  },
+  mask:{
+    emoji:'🌻', bg:'linear-gradient(135deg,#fef3e2,#f0c060)',
+    brand:'Solar Harvest', name:'Sunflower Seed Brightening Face Mask',
+    price:'₹649', oldPrice:null,
+    stars:'★★★★★', reviews:'67 verified reviews',
+    tags:['Vegan','Organic','Brightening','Clay-free'],
+    desc:'A nourishing overnight treatment mask packed with cold-pressed sunflower seed oil and raw turmeric from Erode, Tamil Nadu. Visibly brightens and evens skin tone in 2 weeks. Comes in a compostable kraft paper pot with a bamboo spatula.',
+    features:['Cold-pressed sunflower seed oil — rich in Vitamin E & linoleic acid','Raw turmeric sourced directly from Erode farms — natural brightening','No synthetic preservatives — rosemary extract used as natural alternative','Compostable kraft paper packaging — zero plastic in the entire product','Suitable for sensitive, oily, combination, and normal skin'],
+    eco:['🌱 Plants 1 tree per order','📦 100% compostable packaging','🌻 Locally sourced ingredients','🐰 Cruelty Free & Vegan'],
+  },
+  kit:{
+    emoji:'🌱', bg:'linear-gradient(135deg,#e8f5e9,#388e3c)',
+    brand:'Verdant Curated', name:'Zero-Waste Starter Kit — Complete Bundle',
+    price:'₹3,499', oldPrice:'₹4,800',
+    stars:'★★★★★', reviews:'312 verified reviews',
+    tags:['Bundle','Best Seller','Zero Waste','Gift Ready'],
+    desc:'Our most loved bundle — everything you need to transition to a waste-free life at home. Curated to eliminate 200+ single-use items per year. Packaged in a reusable jute tote with a seed paper thank-you card you can plant in soil.',
+    features:['Bamboo toothbrush set (4 pcs) + coconut charcoal toothpaste tablet','Reusable beeswax food wraps (3 sizes) — permanently replaces cling film','Organic cotton produce bags (set of 6) for grocery runs','Stainless steel straw set + bamboo straw cleaner brush','Solid shampoo + conditioner bars — no plastic bottles ever','Everything packed in a reusable jute tote — zero plastic in packaging'],
+    eco:['🌱 Plants 5 trees per order','🛍️ Reusable jute tote included','♻️ Eliminates 200+ single-use items/year','🎁 Seed paper card — plant it!'],
+  },
+  promise:{
+    emoji:'🌍', bg:'linear-gradient(135deg,#c8d8c0,#2d4a2d)',
+    brand:'Verdant', name:'Our Sustainability Promise',
+    price:null, oldPrice:null,
+    stars:'★★★★★', reviews:'Trusted by 98,000+ customers',
+    tags:['B Corp Pending','1% for the Planet','Carbon Neutral','Fair Trade'],
+    desc:"Every product on Verdant passes our 27-point sustainability checklist before it reaches you. We verify ingredient sourcing, manufacturing conditions, packaging materials, and end-of-life compostability. We're not just a marketplace — we are a movement toward a regenerative economy.",
+    features:['1% of every order donated to certified reforestation projects globally','All packaging on the platform is plastic-free and compostable','Carbon-offset shipping on every single order via Gold Standard credits','Fair wages verified for all supplier artisans through third-party audit','Annual sustainability report published publicly — full transparency'],
+    eco:['🌱 98,412 trees planted to date','🚚 Carbon neutral shipping always','⚖️ Fair Trade verified supply chains','📋 Annual public sustainability audit'],
+  },
+};
+
+// ── CATEGORY DATA ─────────────────────────────────────────────
+const CATEGORIES = {
+  beauty:{
+    emoji:'🌿', bg:'#e8f5e9', name:'Natural Beauty', count:'840+',
+    desc:'Certified organic skincare, haircare and cosmetics — no parabens, sulfates or synthetic fragrances. Every formula is cruelty-free and packaged without plastic.',
+    products:[{icon:'🧴',name:'Aloe Face Serum',price:'₹1,299',id:'serum'},{icon:'🧼',name:'Neem Cleansing Bar',price:'₹299',id:'candle'},{icon:'💆',name:'Rosehip Face Oil',price:'₹1,099',id:'mask'},{icon:'💄',name:'Mineral Lip Tint',price:'₹549',id:'mask'},{icon:'🪥',name:'Charcoal Toothpaste',price:'₹349',id:'kit'},{icon:'🌸',name:'Rose Water Toner',price:'₹449',id:'serum'}],
+  },
+  home:{
+    emoji:'🏠', bg:'#f3e5d0', name:'Home & Living', count:'620+',
+    desc:'Sustainable home essentials made from bamboo, jute, recycled glass, and natural fibres. Replace every plastic item in your home with something beautiful and biodegradable.',
+    products:[{icon:'🕯️',name:'Soy Candle Set',price:'₹849',id:'candle'},{icon:'🎋',name:'Bamboo Kitchen Kit',price:'₹1,799',id:'bamboo'},{icon:'🧺',name:'Jute Storage Baskets',price:'₹699',id:'kit'},{icon:'🪴',name:'Terracotta Planter Set',price:'₹599',id:'kit'},{icon:'🫙',name:'Recycled Glass Jars',price:'₹449',id:'kit'},{icon:'🧽',name:'Loofah Scrub Set',price:'₹249',id:'kit'}],
+  },
+  fashion:{
+    emoji:'👗', bg:'#e0ece4', name:'Slow Fashion', count:'390+',
+    desc:'Timeless clothing made from organic cotton, hemp, and upcycled materials. Every piece is made ethically — fair wages, safe conditions, and zero fast-fashion waste.',
+    products:[{icon:'👕',name:'Organic Cotton Tee',price:'₹999',id:'promise'},{icon:'👖',name:'Hemp Linen Trousers',price:'₹2,499',id:'promise'},{icon:'🧣',name:'Handwoven Scarf',price:'₹1,299',id:'promise'},{icon:'👜',name:'Upcycled Tote Bag',price:'₹799',id:'kit'},{icon:'🩴',name:'Natural Cork Sandals',price:'₹1,799',id:'promise'},{icon:'🧢',name:'Organic Cotton Cap',price:'₹649',id:'promise'}],
+  },
+  food:{
+    emoji:'🍎', bg:'#fef3e2', name:'Organic Food', count:'1,200+',
+    desc:'Pesticide-free, non-GMO pantry staples sourced directly from certified organic farms. From cold-pressed oils and raw honey to ancient grains and herbal teas.',
+    products:[{icon:'🍯',name:'Wild Forest Honey',price:'₹499',id:'promise'},{icon:'🌾',name:'Ancient Grains Mix',price:'₹349',id:'promise'},{icon:'🫒',name:'Cold-Pressed Olive Oil',price:'₹899',id:'promise'},{icon:'🍵',name:'Organic Herbal Tea Set',price:'₹599',id:'promise'},{icon:'🌶️',name:'Heirloom Spice Box',price:'₹749',id:'promise'},{icon:'🥜',name:'Activated Nut Butter',price:'₹449',id:'promise'}],
+  },
+  garden:{
+    emoji:'🌱', bg:'#e8edf5', name:'Garden & Plants', count:'280+',
+    desc:'Native seeds, natural fertilisers, biodegradable pots and hand tools — everything you need to grow your own food and turn any space into a green sanctuary.',
+    products:[{icon:'🌻',name:'Heirloom Seed Kit',price:'₹549',id:'mask'},{icon:'🪴',name:'Self-Watering Planter',price:'₹899',id:'bamboo'},{icon:'🌿',name:'Organic Compost Mix',price:'₹399',id:'promise'},{icon:'🔨',name:'Bamboo Tool Set',price:'₹1,199',id:'bamboo'},{icon:'💧',name:'Drip Irrigation Kit',price:'₹1,499',id:'kit'},{icon:'🌺',name:'Wildflower Seed Bombs',price:'₹299',id:'mask'}],
+  },
+  all:{
+    emoji:'🛍️', bg:'#e8f5e9', name:'All Categories', count:'12,000+',
+    desc:'Every eco-friendly product on Verdant — from organic skincare to sustainable fashion, home essentials to organic food — all in one place, all verified sustainable.',
+    products:[{icon:'🌿',name:'Natural Beauty',price:'840+ products',id:'beauty'},{icon:'🏠',name:'Home & Living',price:'620+ products',id:'home'},{icon:'👗',name:'Slow Fashion',price:'390+ products',id:'fashion'},{icon:'🍎',name:'Organic Food',price:'1,200+ products',id:'food'},{icon:'🌱',name:'Garden & Plants',price:'280+ products',id:'garden'},{icon:'🎁',name:'Gift Bundles',price:'120+ products',id:'kit'}],
+  },
+};
+
+// ── MODAL ENGINE ──────────────────────────────────────────────
+const overlay = document.getElementById('modalOverlay');
+const modalContent = document.getElementById('modalContent');
+
+function openProductModal(id) {
+  const p = PRODUCTS[id]; if(!p) return;
+  let qty = 1;
+  const ecoHTML = p.eco.map(e=>`<div class="eco-pill">${e}</div>`).join('');
+  const tagsHTML = p.tags.map((t,i)=>`<span class="modal-tag${i===0?' filled':''}">${t}</span>`).join('');
+  const featHTML = p.features.map(f=>`<li>${f}</li>`).join('');
+
+  const priceBlock = p.price
+    ? `<div class="modal-price-row"><span class="modal-price">${p.price}</span>${p.oldPrice?`<span class="modal-old-price">${p.oldPrice}</span>`:''}</div>`
+    : '';
+
+  const ctaBlock = p.price
+    ? `<div class="modal-qty-row">
+         <div class="qty-control">
+           <button class="qty-btn" id="qMinus">−</button>
+           <span class="qty-num" id="qNum">1</span>
+           <button class="qty-btn" id="qPlus">+</button>
+         </div>
+         <span style="font-size:12px;color:rgba(26,42,26,0.4);letter-spacing:.06em">In Stock · Ships in 2–4 days</span>
+       </div>
+       <div class="modal-cta-row">
+         <button class="modal-add-btn" id="addBtn"><span id="addBtnLabel">Add to Cart</span></button>
+         <button class="modal-wish-btn" id="wishBtn">♡</button>
+       </div>`
+    : `<button class="modal-add-btn" style="width:100%;margin-top:8px" onclick="closeModal()"><span>Browse All Products</span></button>`;
+
+  modalContent.innerHTML = `
+    <div class="modal-body">
+      <div class="modal-gallery">
+        <div class="modal-gallery-bg" style="background:${p.bg}"></div>
+        <div class="modal-gallery-emoji">${p.emoji}</div>
+      </div>
+      <div class="modal-info">
+        <div class="modal-badge-row">${tagsHTML}</div>
+        <div class="modal-brand">${p.brand}</div>
+        <div class="modal-name">${p.name}</div>
+        <div class="modal-rating"><span class="modal-stars">${p.stars}</span><span class="modal-reviews">${p.reviews}</span></div>
+        ${priceBlock}
+        <p class="modal-desc">${p.desc}</p>
+        <div class="modal-section-title">Why it's good for the planet</div>
+        <ul class="modal-features">${featHTML}</ul>
+        ${ctaBlock}
+      </div>
+    </div>
+    <div class="modal-eco-bar">${ecoHTML}</div>
+  `;
+  showModal();
+
+  if(p.price) {
+    document.getElementById('qMinus').onclick = ()=>{ if(qty>1){qty--;document.getElementById('qNum').textContent=qty;} };
+    document.getElementById('qPlus').onclick  = ()=>{ qty++; document.getElementById('qNum').textContent=qty; };
+    document.getElementById('wishBtn').onclick = function(){ this.textContent=this.textContent==='♡'?'♥':'♡'; };
+    document.getElementById('addBtn').onclick  = function(){
+      const lbl = document.getElementById('addBtnLabel');
+      lbl.textContent = `✓ Added ${qty} to Cart!`;
+      this.style.background='var(--sage)';
+      setTimeout(()=>{ lbl.textContent='Add to Cart'; this.style.background=''; },2200);
+    };
+  }
+}
+
+function openCatModal(id) {
+  const c = CATEGORIES[id]; if(!c) return;
+  const isCatAll = id === 'all';
+  const prodHTML = c.products.map(pr=>`
+    <div class="cat-product-item" onclick="closeModal();setTimeout(()=>${isCatAll?`openCatModal('${pr.id}')`:`openProductModal('${pr.id}')`},120)">
+      <div class="cat-product-icon">${pr.icon}</div>
+      <div class="cat-product-title">${pr.name}</div>
+      <div class="cat-product-price">${pr.price}</div>
+    </div>
+  `).join('');
+
+  modalContent.innerHTML = `
+    <div class="cat-modal-header" style="background:${c.bg}">
+      <span class="cat-modal-emoji">${c.emoji}</span>
+      <div class="cat-modal-name">${c.name}</div>
+      <div class="cat-modal-sub">${c.count} Products Available</div>
+      <p class="cat-modal-desc">${c.desc}</p>
+    </div>
+    <div class="cat-modal-products">
+      <div class="modal-section-title">${isCatAll ? 'Browse by category' : 'Featured products — click to explore'}</div>
+      <div class="cat-product-grid">${prodHTML}</div>
+      <div style="margin-top:28px">
+        <button class="modal-add-btn" style="width:100%" onclick="closeModal()"><span>Continue Browsing →</span></button>
+      </div>
+    </div>
+  `;
+  showModal();
+}
+
+function showModal() {
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.querySelectorAll('.modal button, .cat-product-item, .modal-add-btn').forEach(addCursorHover);
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('modalClose').onclick = closeModal;
+overlay.addEventListener('click', e=>{ if(e.target===overlay) closeModal(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
+</script>
+</body>
+</html>
